@@ -3,7 +3,7 @@ import { useApp } from '../context/AppContext.jsx';
 const ROLES = [
   {
     id: 'student',
-    image: '/dist/assets/lumi_login.gif',
+    image: '/assets/lumi_login.gif',
     title: 'Student',
     desc: 'Check your assignments, attend classes, and track your learning progress.',
     border: 'border-purple-100 dark:border-slate-700/60',
@@ -12,7 +12,7 @@ const ROLES = [
   },
   {
     id: 'teacher',
-    image: '/dist/assets/sage_login.gif',
+    image: '/assets/sage_login.gif',
     title: 'Teacher',
     desc: 'Manage your curriculum, grade submissions, and interact with your students.',
     border: 'border-emerald-100 dark:border-slate-700/60',
@@ -22,7 +22,7 @@ const ROLES = [
   },
   {
     id: 'parent',
-    image: '/dist/assets/eli_login.gif',
+    image: '/assets/eli_login.gif',
     title: 'Parent',
     desc: "Stay updated with your child's performance, attendance, and school news.",
     border: 'border-blue-100 dark:border-slate-700/60',
@@ -31,7 +31,7 @@ const ROLES = [
   },
   {
     id: 'admin',
-    image: '/dist/orin_login.gif',
+    image: '/orin_login.gif',
     title: 'Admin',
     desc: 'Configure institutional settings, manage user accounts, and view analytics.',
     border: 'border-amber-100 dark:border-slate-700/60',

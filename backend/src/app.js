@@ -47,7 +47,7 @@ export function createApp() {
       },
     };
     app.use(express.static(dist, staticOpts));
-    // The frontend references images as /dist/assets/... (how it was hosted before); alias it.
+    // Legacy: the UI used to reference images as /dist/assets/...; it now uses /assets/... directly. Kept so old links still work.
     app.use('/dist', express.static(dist, staticOpts));
     console.log(`[web] serving frontend from ${dist}`);
   }

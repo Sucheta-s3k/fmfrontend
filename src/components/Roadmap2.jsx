@@ -521,10 +521,10 @@ export default function Roadmap2() {
             {/* Render 8 mascots as polaroids evenly along the path */}
             {(() => {
                 const mascots = [
-                  { src: '/dist/sage_roadmap2.gif', pin: 'bg-rose-500', border: 'border-rose-700' },
-                  { src: '/dist/orin_login.gif', pin: 'bg-blue-500', border: 'border-blue-700' },
-                  { src: '/dist/lumi_roadmap2.gif?v=2', pin: 'bg-amber-500', border: 'border-amber-700' },
-                  { src: '/dist/eli_roadmap2.gif', pin: 'bg-purple-500', border: 'border-purple-700' }
+                  { src: '/sage_roadmap2.gif', pin: 'bg-rose-500', border: 'border-rose-700' },
+                  { src: '/orin_login.gif', pin: 'bg-blue-500', border: 'border-blue-700' },
+                  { src: '/lumi_roadmap2.gif?v=2', pin: 'bg-amber-500', border: 'border-amber-700' },
+                  { src: '/eli_roadmap2.gif', pin: 'bg-purple-500', border: 'border-purple-700' }
                 ];
                 const captions = [
                   "Let's do this!",

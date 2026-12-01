@@ -13,27 +13,27 @@ export default function AuthLogin() {
     student: {
       title: 'Student',
       placeholder: 'Email / Student ID',
-      image: '/dist/assets/lumi_login.gif',
+      image: '/assets/lumi_login.gif',
       theme: 'purple',
     },
     teacher: {
       title: 'Teacher',
       placeholder: 'Email / Teacher ID',
-      image: '/dist/assets/sage_login.gif',
+      image: '/assets/sage_login.gif',
       theme: 'emerald',
       imgClass: 'scale-[1.25]',
     },
     parent: {
       title: 'Parent',
       placeholder: 'Email / Phone Number',
-      image: '/dist/assets/eli_login.gif',
+      image: '/assets/eli_login.gif',
       theme: 'blue',
       imgClass: '',
     },
     admin: {
       title: 'Admin',
       placeholder: 'Admin Email',
-      image: '/dist/orin_login.gif',
+      image: '/orin_login.gif',
       theme: 'amber',
       imgClass: '-scale-x-100',
     }

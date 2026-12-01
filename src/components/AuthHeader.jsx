@@ -7,7 +7,7 @@ export default function AuthHeader() {
   return (
     <header className="w-full px-6 lg:px-12 py-5 flex items-center justify-between">
       <a href="/" id="auth-logo-home" className="flex items-center gap-2.5 cursor-pointer">
-        <img src="/dist/assets/fm_logo.png" alt="FutureMinds Logo" className="w-12 h-12 object-contain dark:brightness-125 dark:contrast-125 dark:saturate-150 dark:drop-shadow-[0_0_6px_rgba(255,255,255,0.45)]" />
+        <img src="/assets/fm_logo.png" alt="FutureMinds Logo" className="w-12 h-12 object-contain dark:brightness-125 dark:contrast-125 dark:saturate-150 dark:drop-shadow-[0_0_6px_rgba(255,255,255,0.45)]" />
         <span className="text-xl font-extrabold text-purple-700 dark:text-purple-400 font-display tracking-tight">FutureMinds</span>
       </a>
 

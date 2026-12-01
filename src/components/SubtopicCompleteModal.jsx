@@ -20,7 +20,7 @@ const MASCOT_THEMES = [
   {
     id: 'sage',
     name: 'Sage',
-    src: '/dist/sage_roadmap2.gif',
+    src: '/sage_roadmap2.gif',
     accent: 'from-emerald-600 via-teal-500 to-cyan-500',
     glow: 'rgba(16, 185, 129, 0.38)',
     ring: 'ring-emerald-300/80 dark:ring-emerald-600/70',
@@ -31,7 +31,7 @@ const MASCOT_THEMES = [
   {
     id: 'lumi',
     name: 'Lumi',
-    src: '/dist/lumi_roadmap2.gif?v=2',
+    src: '/lumi_roadmap2.gif?v=2',
     accent: 'from-amber-400 via-orange-500 to-violet-600',
     glow: 'rgba(245, 158, 11, 0.4)',
     ring: 'ring-amber-300/85 dark:ring-amber-500/70',
@@ -42,7 +42,7 @@ const MASCOT_THEMES = [
   {
     id: 'orin',
     name: 'Orin',
-    src: '/dist/orin_login.gif',
+    src: '/orin_login.gif',
     accent: 'from-blue-600 via-indigo-600 to-cyan-500',
     glow: 'rgba(59, 130, 246, 0.42)',
     ring: 'ring-sky-300/85 dark:ring-blue-500/75',
@@ -53,7 +53,7 @@ const MASCOT_THEMES = [
   {
     id: 'eli',
     name: 'Eli',
-    src: '/dist/eli_roadmap2.gif',
+    src: '/eli_roadmap2.gif',
     accent: 'from-purple-600 via-fuchsia-500 to-pink-500',
     glow: 'rgba(192, 38, 211, 0.38)',
     ring: 'ring-fuchsia-300/85 dark:ring-purple-500/75',

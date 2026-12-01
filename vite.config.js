@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// The UI references images as /dist/assets/... (how it was hosted originally). Map that to / in dev.
+// Legacy: the UI used to reference images as /dist/assets/... It now uses /assets/...; keep this so old links still work in dev.
 const distAlias = {
   name: 'dist-alias',
   configureServer(server) {
