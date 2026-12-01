@@ -1,4 +1,4 @@
-import { useRef, useMemo, useState } from 'react';
+import { useEffect, useRef, useMemo, useState } from 'react';
 import {
   Atom,
   ChevronLeft,
@@ -9,10 +9,14 @@ import {
   FlaskConical,
   List,
   Lock,
+  Pause,
+  Play,
   ShieldCheck,
   Sparkles,
   PartyPopper,
   UploadCloud,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 import { getSortedChapters, getSortedUnits, getSortedSubtopics, getSortedAssets } from '../data/courseData';
@@ -133,6 +137,74 @@ const INITIAL_ASSIGNMENTS = [
 export default function Dashboard() {
   const { user, chapters, courseData, completedAssetIds, navigateTo, showToast, updateProfile, clearAllChatSessions } = useApp();
   const scrollerRef = useRef(null);
+  const dashVideoRef = useRef(null);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+  const [isVideoMuted, setIsVideoMuted] = useState(false);
+  const [needsUnmuteHint, setNeedsUnmuteHint] = useState(false);
+
+  // Autoplay dashboard video once with sound on first visit; stay autopaused on subsequent visits or after ending unless clicked
+  useEffect(() => {
+    const vid = dashVideoRef.current;
+    if (!vid) return;
+
+    let alreadyPlayed = false;
+    try {
+      alreadyPlayed = sessionStorage.getItem('futureminds_dashboard_video_autoplayed') === '1';
+    } catch {}
+
+    if (alreadyPlayed) {
+      vid.pause();
+      setIsVideoPlaying(false);
+      return;
+    }
+
+    try {
+      sessionStorage.setItem('futureminds_dashboard_video_autoplayed', '1');
+    } catch {}
+
+    vid.muted = false;
+    setIsVideoMuted(false);
+    const playPromise = vid.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise
+        .then(() => {
+          setIsVideoPlaying(true);
+          setNeedsUnmuteHint(false);
+        })
+        .catch(() => {
+          // Browser blocked unmuted autoplay before a user gesture: fall back to muted autoplay with 1-click Unmute button
+          vid.muted = true;
+          setIsVideoMuted(true);
+          setNeedsUnmuteHint(true);
+          vid.play()
+            .then(() => setIsVideoPlaying(true))
+            .catch(() => setIsVideoPlaying(false));
+        });
+    }
+  }, []);
+
+  const toggleDashboardVideo = () => {
+    const vid = dashVideoRef.current;
+    if (!vid) return;
+    if (vid.paused || vid.ended) {
+      if (vid.ended) vid.currentTime = 0;
+      vid.play()
+        .then(() => setIsVideoPlaying(true))
+        .catch(() => setIsVideoPlaying(false));
+    } else {
+      vid.pause();
+      setIsVideoPlaying(false);
+    }
+  };
+
+  const toggleDashboardMute = (e) => {
+    e.stopPropagation();
+    const vid = dashVideoRef.current;
+    if (!vid) return;
+    vid.muted = !vid.muted;
+    setIsVideoMuted(vid.muted);
+    setNeedsUnmuteHint(false);
+  };
   const [assignments, setAssignments] = useState(() => {
     try {
       const saved = localStorage.getItem('futureminds_assignments_v1');
@@ -153,15 +225,15 @@ export default function Dashboard() {
       const next = prev.map((item) =>
         item.id === assignmentId
           ? {
-              ...item,
-              status: 'submitted',
-              submission: submissionData,
-            }
+            ...item,
+            status: 'submitted',
+            submission: submissionData,
+          }
           : item
       );
       try {
         localStorage.setItem('futureminds_assignments_v1', JSON.stringify(next));
-      } catch {}
+      } catch { }
       return next;
     });
     showToast('Assignment Submitted', `"${submissionData.fileName}" submitted successfully (+100 XP)`, 'success');
@@ -206,7 +278,7 @@ export default function Dashboard() {
   return (
     <main id="view-dashboard" className="view-container p-4 sm:p-6 lg:p-10 space-y-8 max-w-7xl mx-auto w-full">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-        <div className="lg:col-span-2 bg-gradient-to-r from-purple-700 to-purple-600 rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-lg shadow-purple-500/20 flex flex-col justify-between">
+        <div className="lg:col-span-2 bg-gradient-to-br from-[#342D59] via-[#3E366A] to-[#4E4480] rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-lg shadow-[#3B3464]/20 flex flex-col justify-between">
           <div className="relative z-10">
             <select
               value={user.grade?.replace('Grade ', '') || '6'}
@@ -218,29 +290,30 @@ export default function Dashboard() {
                 clearAllChatSessions();
                 showToast('Profile Switched', `Loaded student profile for Grade ${v}`, 'info');
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-[11px] font-bold text-white uppercase tracking-wider mb-3 -ml-2 outline-none cursor-pointer border-none"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-[11px] font-bold text-purple-100 uppercase tracking-wider mb-3 -ml-1 outline-none cursor-pointer border border-white/15"
             >
               <option value="6" className="text-slate-900 bg-white">Grade 6</option>
               <option value="7" className="text-slate-900 bg-white">Grade 7</option>
               <option value="8" className="text-slate-900 bg-white">Grade 8</option>
             </select>
+
             <h2 className="text-2xl sm:text-3xl font-extrabold font-display">
               Welcome Back, <span className="global-user-name">{user.name.split(' ')[0]}</span>
             </h2>
-            <p className="text-purple-100 text-xs sm:text-sm mt-2 max-w-lg leading-relaxed">
+            <p className="text-purple-100/90 text-xs sm:text-sm mt-2 max-w-lg leading-relaxed">
               You&apos;re on a legendary {user.streak} day streak! Your momentum is unstoppable, keep pushing those boundaries.
             </p>
           </div>
 
-          <div className="mt-8 pt-6 border-t border-purple-500/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+          <div className="mt-8 pt-6 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
             <div className="flex-1 max-w-xs">
-              <div className="flex items-center justify-between text-xs font-bold mb-1.5 text-purple-100 uppercase tracking-wider">
+              <div className="flex items-center justify-between text-xs font-bold mb-1.5 text-purple-100/90 uppercase tracking-wider">
                 <span>{activeChapterLabel}</span>
                 <span>{progressPct}%</span>
               </div>
-              <div className="w-full bg-black/20 h-2.5 rounded-full overflow-hidden p-0.5">
+              <div className="w-full bg-black/25 h-2.5 rounded-full overflow-hidden p-0.5">
                 <div
-                  className="bg-purple-200 h-full rounded-full transition-all duration-500 shadow-sm"
+                  className="bg-purple-300 h-full rounded-full transition-all duration-500 shadow-sm"
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
@@ -251,35 +324,73 @@ export default function Dashboard() {
                 navigateTo('video');
                 showToast('Resuming Lesson', 'Now playing: Neural Basics', 'info');
               }}
-              className="px-7 py-3 rounded-2xl bg-white text-purple-700 font-extrabold text-xs uppercase tracking-wider shadow-lg hover:bg-purple-50 transition-all hover:scale-105 active:scale-100 whitespace-nowrap"
+              className="px-7 py-3 rounded-2xl bg-white text-[#3B3464] font-extrabold text-xs uppercase tracking-wider shadow-md hover:bg-purple-50 transition-all hover:scale-105 active:scale-100 whitespace-nowrap cursor-pointer"
             >
               Continue
             </button>
           </div>
 
-          <div className="absolute right-6 top-6 w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center transform rotate-12 pointer-events-none border border-white/10">
-            <PartyPopper className="h-7 w-7 text-purple-100 drop-shadow-sm" aria-label="Celebration" />
+          <div className="absolute right-6 top-6 w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center transform rotate-12 pointer-events-none border border-white/15 text-purple-200">
+            <PartyPopper className="h-7 w-7 drop-shadow-sm" aria-label="Celebration" />
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-800 rounded-3xl p-7 shadow-sm border border-purple-100/70 dark:border-slate-700/60 relative flex flex-col justify-between">
-          <div className="flex items-start justify-between">
-            <div className="w-14 h-14 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-3xl shadow-inner overflow-hidden">
-              <img src='/dist/assets/eli_login.gif' alt="Elephant" className="w-14 h-14 object-cover" />
+        <div className="relative rounded-3xl p-2.5 bg-gradient-to-br from-white/75 via-purple-100/35 to-indigo-100/40 dark:from-white/15 dark:via-purple-900/25 dark:to-white/5 backdrop-blur-xl border border-white/85 dark:border-white/20 ring-1 ring-purple-300/45 dark:ring-purple-400/20 shadow-[0_10px_32px_rgba(59,52,100,0.14),inset_0_1px_1px_rgba(255,255,255,0.9)] flex flex-col overflow-hidden">
+          {/* Subtle glass sheen highlight on frame */}
+          <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/30 to-white/50 dark:via-white/5 dark:to-white/10 pointer-events-none" />
+          <div
+            onClick={toggleDashboardVideo}
+            className="bg-slate-950 rounded-2xl relative z-10 overflow-hidden flex-1 min-h-[220px] lg:min-h-0 cursor-pointer group ring-1 ring-white/40 dark:ring-white/15 shadow-inner"
+            title={isVideoPlaying ? 'Click to pause' : 'Click to play'}
+          >
+            <video
+              ref={dashVideoRef}
+              src="/assets/Dashboard%20Video.mp4"
+              playsInline
+              preload="auto"
+              onPlay={() => setIsVideoPlaying(true)}
+              onPause={() => setIsVideoPlaying(false)}
+              onEnded={() => setIsVideoPlaying(false)}
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+
+            {/* Subtle glass reflection overlay on top edge */}
+            <div className="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white/20 to-transparent pointer-events-none" />
+
+            {/* Center Frosted Glass Play Overlay when paused */}
+            {!isVideoPlaying && (
+              <div className="absolute inset-0 bg-black/25 backdrop-blur-[2px] flex items-center justify-center transition-opacity">
+                <div className="w-14 h-14 rounded-full bg-white/25 backdrop-blur-md border border-white/50 text-white flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.25)] group-hover:scale-110 group-hover:bg-white/35 transition-all">
+                  <Play className="w-6 h-6 fill-current ml-0.5 drop-shadow-sm" />
+                </div>
+              </div>
+            )}
+
+            {/* Bottom-right Frosted Glass Mute & Play/Pause Controls */}
+            <div className="absolute bottom-3 right-3 z-10 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleDashboardMute}
+                className="h-9 px-2.5 rounded-full bg-white/20 hover:bg-white/30 text-white backdrop-blur-md border border-white/35 shadow-sm flex items-center justify-center gap-1.5 text-[11px] font-bold transition-colors cursor-pointer"
+                aria-label={isVideoMuted ? 'Unmute video' : 'Mute video'}
+                title={isVideoMuted ? 'Unmute' : 'Mute'}
+              >
+                {isVideoMuted ? <VolumeX className="w-4 h-4 drop-shadow-xs" /> : <Volume2 className="w-4 h-4 drop-shadow-xs" />}
+                {needsUnmuteHint && isVideoMuted && <span className="drop-shadow-xs">Unmute</span>}
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleDashboardVideo();
+                }}
+                className="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 text-white backdrop-blur-md border border-white/35 shadow-sm flex items-center justify-center transition-colors cursor-pointer"
+                aria-label={isVideoPlaying ? 'Pause video' : 'Play video'}
+                title={isVideoPlaying ? 'Pause' : 'Play'}
+              >
+                {isVideoPlaying ? <Pause className="w-4 h-4 fill-current drop-shadow-xs" /> : <Play className="w-4 h-4 fill-current ml-0.5 drop-shadow-xs" />}
+              </button>
             </div>
-            <span className="w-2.5 h-2.5 rounded-full bg-purple-600" />
-          </div>
-          <div className="my-4">
-            <div className="text-[11px] font-bold uppercase tracking-widest text-purple-600 dark:text-purple-400 mb-1">ELI SAYS...</div>
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed italic">
-              &quot;A wise elephant never forgets that every great journey begins with a single step. You&apos;ve mastered {progressPct}% of this unit, keep those foundations strong, and the rest will follow beautifully!&quot;
-            </p>
-          </div>
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-[11px] font-bold text-slate-400">
-            <span>Got Questions?</span>
-            <button type="button" onClick={() => navigateTo('ai-tutor')} className="text-purple-600 dark:text-purple-400 hover:underline">
-              Ask Eli →
-            </button>
           </div>
         </div>
       </div>
@@ -357,13 +468,12 @@ export default function Dashboard() {
                         key={item.id}
                         id={`assignment-item-${item.id}`}
                         onClick={() => openAssignmentModal(item)}
-                        className={`p-3 rounded-2xl border transition-all cursor-pointer group ${
-                          isSubmitted
-                            ? 'border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/40 dark:bg-emerald-950/20 hover:bg-emerald-50/80'
-                            : item.dueUrgent
-                              ? 'border-blue-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:bg-blue-50/40 dark:hover:bg-slate-700/50'
-                              : 'border-slate-100 dark:border-slate-700/50 bg-white dark:bg-slate-800/20 hover:bg-slate-50 dark:hover:bg-slate-700/30'
-                        }`}
+                        className={`p-3 rounded-2xl border transition-all cursor-pointer group ${isSubmitted
+                          ? 'border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/40 dark:bg-emerald-950/20 hover:bg-emerald-50/80'
+                          : item.dueUrgent
+                            ? 'border-blue-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:bg-blue-50/40 dark:hover:bg-slate-700/50'
+                            : 'border-slate-100 dark:border-slate-700/50 bg-white dark:bg-slate-800/20 hover:bg-slate-50 dark:hover:bg-slate-700/30'
+                          }`}
                       >
                         <div className="flex items-center justify-between text-[10px] font-bold mb-1.5">
                           {isSubmitted ? (
@@ -401,11 +511,10 @@ export default function Dashboard() {
                               {item.module} • {item.xp} XP
                             </div>
                           </div>
-                          <span className={`text-[10px] font-bold px-2 py-1 rounded-xl transition-all ${
-                            isSubmitted
-                              ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300'
-                              : 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 group-hover:bg-blue-600 group-hover:text-white'
-                          }`}>
+                          <span className={`text-[10px] font-bold px-2 py-1 rounded-xl transition-all ${isSubmitted
+                            ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300'
+                            : 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 group-hover:bg-blue-600 group-hover:text-white'
+                            }`}>
                             {isSubmitted ? 'View / Resubmit' : 'Upload & Submit →'}
                           </span>
                         </div>

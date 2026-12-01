@@ -17,6 +17,7 @@ const AITutor = lazy(() => import('./components/AITutor.jsx'));
 const Progress = lazy(() => import('./components/Progress.jsx'));
 const Settings = lazy(() => import('./components/Settings.jsx'));
 const ChapterModal = lazy(() => import('./components/ChapterModal.jsx'));
+const SubtopicCompleteModal = lazy(() => import('./components/SubtopicCompleteModal.jsx'));
 const CMS = lazy(() => import('./components/CMS.jsx'));
 const PortalApp = lazy(() => import('./portals/PortalApp.jsx'));
 
@@ -118,6 +119,7 @@ export default function App() {
             </div>
           </div>
           <ChapterModal />
+          <SubtopicCompleteModal />
         </Suspense>
       )}
     </>

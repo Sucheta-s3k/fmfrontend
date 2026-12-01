@@ -75,6 +75,7 @@ export function AppProvider({ children }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [chapterModalOpen, setChapterModalOpen] = useState(false);
+  const [subtopicCelebration, setSubtopicCelebration] = useState(null);
   const [aiSearchQuery, setAiSearchQuery] = useState('');
   const [aiInput, setAiInput] = useState('');
   const [discussionInput, setDiscussionInput] = useState('');
@@ -501,31 +502,73 @@ export function AppProvider({ children }) {
     showToast(`+${amount} XP Earned!`, reason, 'star');
   }, [showToast]);
 
+  const dismissSubtopicCelebration = useCallback(() => {
+    setSubtopicCelebration(null);
+  }, []);
+
+  const checkAndCelebrateSubtopic = useCallback(
+    (assetId, prevSet, nextSet) => {
+      let globalSubIdx = 0;
+      for (const ch of courseData?.chapters || []) {
+        for (const unit of ch.units || []) {
+          for (const sub of unit.subtopics || []) {
+            const assets = sub.assets || [];
+            if (assets.some((a) => a.id === assetId)) {
+              const wasComplete =
+                assets.length > 0 && assets.every((a) => prevSet.has(a.id));
+              const isNowComplete =
+                assets.length > 0 && assets.every((a) => nextSet.has(a.id));
+              if (!wasComplete && isNowComplete) {
+                setUser((prevUser) => ({
+                  ...prevUser,
+                  xp: (prevUser.xp || 0) + 50,
+                }));
+                setSubtopicCelebration({
+                  subtopicId: sub.id,
+                  subtopicTitle: sub.title,
+                  unitTitle: unit.title,
+                  chapterTitle: ch.title,
+                  assetsCount: assets.length,
+                  mascotIndex: globalSubIdx,
+                });
+              }
+              return;
+            }
+            globalSubIdx++;
+          }
+        }
+      }
+    },
+    [courseData]
+  );
+
   // Make markAssetComplete reference addXP correctly (define after addXP)
   const markAssetCompleteFinal = useCallback((assetId) => {
     const id = assetId ?? currentAssetId;
     if (!id || completedAssetIds.has(id)) return;
-    setCompletedAssetIds((prev) => new Set([...prev, id]));
+    const next = new Set([...completedAssetIds, id]);
+    setCompletedAssetIds(next);
     setUser((prev) => ({ ...prev, xp: prev.xp + 20 }));
     showToast('+20 XP Earned!', 'Asset marked as complete!', 'star');
-  }, [completedAssetIds, currentAssetId, showToast]);
+    checkAndCelebrateSubtopic(id, completedAssetIds, next);
+  }, [completedAssetIds, currentAssetId, showToast, checkAndCelebrateSubtopic]);
 
   const toggleAssetComplete = useCallback((assetId) => {
     const id = assetId ?? currentAssetId;
     if (!id) return;
-    setCompletedAssetIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-        showToast('Marked Incomplete', 'Asset completion status updated.', 'info');
-      } else {
-        next.add(id);
-        setUser((prevUser) => ({ ...prevUser, xp: prevUser.xp + 20 }));
-        showToast('+20 XP Earned!', 'Asset marked as complete!', 'star');
-      }
-      return next;
-    });
-  }, [currentAssetId, showToast]);
+    const next = new Set(completedAssetIds);
+    if (next.has(id)) {
+      next.delete(id);
+      setCompletedAssetIds(next);
+      showToast('Marked Incomplete', 'Asset completion status updated.', 'info');
+    } else {
+      next.add(id);
+      setCompletedAssetIds(next);
+      setUser((prevUser) => ({ ...prevUser, xp: prevUser.xp + 20 }));
+      showToast('+20 XP Earned!', 'Asset marked as complete!', 'star');
+      checkAndCelebrateSubtopic(id, completedAssetIds, next);
+    }
+  }, [completedAssetIds, currentAssetId, showToast, checkAndCelebrateSubtopic]);
 
   /** Teacher marks or unmarks an asset (or array of assets) complete for students in class */
   const markAssetsCompleteForClass = useCallback((assetIds, completed = true, options = {}) => {
@@ -849,6 +892,8 @@ export function AppProvider({ children }) {
       markAssetComplete: markAssetCompleteFinal,
       toggleAssetComplete,
       markAssetsCompleteForClass,
+      subtopicCelebration,
+      dismissSubtopicCelebration,
       // ── Navigation Actions ────────────────────────────
       navigateTo,
       navigateToAsset,
@@ -895,6 +940,7 @@ export function AppProvider({ children }) {
       selectedChapterId, selectedChapter,
       completedAssetIds, teacherClassCompleted, getAssetCompleted, getSubtopicProgress, getUnitProgress, getChapterProgress,
       markAssetCompleteFinal, toggleAssetComplete, markAssetsCompleteForClass,
+      subtopicCelebration, dismissSubtopicCelebration,
       navigateTo, navigateToAsset, navigateAdjacentAsset,
       showToast, setTheme, toggleTheme, updateProfile,
       handleLogin, loginAsRole, handleLogout, toggleSidebar, closeMobileSidebar,

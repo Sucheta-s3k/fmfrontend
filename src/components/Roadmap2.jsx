@@ -151,7 +151,65 @@ export default function Roadmap2() {
       layout.push({ type: 'node', node, index: i, y, xPct, xSvg });
       y += NODE_Y_SPACING;
     });
-    return { layout, totalHeight: Math.max(600, y + 40) };
+
+    // Place 8 mascot polaroid frames evenly along the full Roadmap 2 path (4 left, 4 right),
+    // avoiding collisions with full-width chapter banners and same-side frames.
+    const FRAME_COUNT = 8;
+    const FRAME_HEIGHT = 185;
+    const MIN_SAME_SIDE_GAP = 200;
+    const BANNER_HALF_CLEARANCE = 95;
+
+    const nodesOnly = layout.filter((item) => item.type === 'node');
+    const chapterBanners = layout.filter((item) => item.type === 'chapter-banner');
+    const polaroids = [];
+
+    if (nodesOnly.length > 0) {
+      const startY = Math.max(150, nodesOnly[0].y - 40);
+      const minSpan = (FRAME_COUNT - 1) * 120;
+      const naturalEndY = Math.max(startY + minSpan, nodesOnly[nodesOnly.length - 1].y - 40);
+      const lastYBySide = { left: -Infinity, right: -Infinity };
+
+      const findOverlappingBanner = (py) =>
+        chapterBanners.find(
+          (b) => py < b.y + BANNER_HALF_CLEARANCE && py + FRAME_HEIGHT > b.y - BANNER_HALF_CLEARANCE
+        );
+
+      for (let i = 0; i < FRAME_COUNT; i++) {
+        const side = i % 2 === 0 ? 'left' : 'right';
+        const minAllowedY = lastYBySide[side] + MIN_SAME_SIDE_GAP;
+        let py = Math.max(
+          minAllowedY,
+          startY + (i / (FRAME_COUNT - 1)) * (naturalEndY - startY)
+        );
+
+        // Avoid overlapping any full-width chapter banner
+        for (let guard = 0; guard < chapterBanners.length + 1; guard++) {
+          const banner = findOverlappingBanner(py);
+          if (!banner) break;
+          const above = banner.y - BANNER_HALF_CLEARANCE - FRAME_HEIGHT - 8;
+          const below = banner.y + BANNER_HALF_CLEARANCE + 12;
+          const canGoAbove = above >= Math.max(140, minAllowedY) && !findOverlappingBanner(above);
+          if (canGoAbove && Math.abs(py - above) <= Math.abs(below - py)) {
+            py = above;
+          } else {
+            py = Math.max(below, minAllowedY);
+          }
+        }
+
+        lastYBySide[side] = py;
+        polaroids.push({ id: `polaroid-${i}`, y: Math.round(py), side, mIdx: i });
+      }
+    }
+
+    const lowestPolaroidBottom = polaroids.length
+      ? Math.max(...polaroids.map((p) => p.y)) + FRAME_HEIGHT + 30
+      : 0;
+
+    return {
+      layout,
+      polaroids,
+      totalHeight: Math.max(600, y + 40, lowestPolaroidBottom),
+    };
   }, [roadmapNodes]);
 
   // Dynamically compute SVG path connecting all nodes based on their exact Y coordinates
@@ -434,7 +492,7 @@ export default function Roadmap2() {
                 return (
                   <div
                     key={`banner-${node.id}`}
-                    className="absolute w-full max-w-md left-1/2 -translate-x-1/2 px-4 -translate-y-1/2 z-20"
+                    className="absolute w-full max-w-[20.5rem] left-1/2 -translate-x-1/2 px-4 -translate-y-1/2 z-20"
                     style={{ top: item.y }}
                   >
                     <div className="w-full bg-white/95 dark:bg-slate-800/95 backdrop-blur-xl border border-slate-200/70 dark:border-slate-700/80 rounded-2xl p-4 flex items-center justify-between shadow-lg">
@@ -460,49 +518,26 @@ export default function Roadmap2() {
               }
               return null;
             })}
-            {/* Render mascots as polaroids along the path */}
+            {/* Render 8 mascots as polaroids evenly along the path */}
             {(() => {
-                const placements = [];
-                let lastSide = 'right'; // Next side will be 'left'
-                let mIdx = 0;
-                
-                const allUnits = Array.from(new Set(roadmapNodes.map(n => n.unit.id)));
-                
-                allUnits.forEach(unitId => {
-                  const uNodes = roadmapNodes.filter(n => n.unit.id === unitId);
-                  if (uNodes.length > 0) {
-                    lastSide = lastSide === 'left' ? 'right' : 'left';
-                    placements.push({ nodeId: uNodes[0].id, side: lastSide, mIdx: mIdx++ });
-                  }
-                  if (uNodes.length > 4) {
-                    lastSide = lastSide === 'left' ? 'right' : 'left';
-                    placements.push({ nodeId: uNodes[3].id, side: lastSide, mIdx: mIdx++ }); // Place 2nd polaroid on the 4th node of the unit
-                  }
-                });
+                const mascots = [
+                  { src: 'dist/assets/sage_roadmap2.gif', pin: 'bg-rose-500', border: 'border-rose-700' },
+                  { src: 'dist/assets/orin_login.gif', pin: 'bg-blue-500', border: 'border-blue-700' },
+                  { src: '/lumi_roadmap2.gif?v=2', pin: 'bg-amber-500', border: 'border-amber-700' },
+                  { src: 'dist/assets/eli_roadmap2.gif', pin: 'bg-purple-500', border: 'border-purple-700' }
+                ];
+                const captions = [
+                  "Let's do this!",
+                  "Wise choice! Keep discovering!",
+                  "Just read something amazing!",
+                  "Keep going, you've got this!",
+                  "Every step makes you smarter!",
+                  "Believe in your big ideas!",
+                  "Every page sparks a new idea!",
+                  "Awesome progress! Keep it up!"
+                ];
 
-                return nodeLayout.layout.map((item, idx) => {
-                  if (item.type !== 'node') return null;
-                  
-                  const p = placements.find(x => x.nodeId === item.node.id);
-                  if (!p) return null;
-
-                  const mascots = [
-                    { src: 'dist/assets/sage_roadmap2.gif', pin: 'bg-rose-500', border: 'border-rose-700' },
-                    { src: 'dist/assets/orin_login.gif', pin: 'bg-blue-500', border: 'border-blue-700' },
-                    { src: '/lumi_roadmap2.gif?v=2', pin: 'bg-amber-500', border: 'border-amber-700' },
-                    { src: 'dist/assets/eli_roadmap2.gif', pin: 'bg-purple-500', border: 'border-purple-700' }
-                  ];
-                  const captions = [
-                    "Let's do this!",
-                    "Wise choice! Keep discovering!",
-                    "Just read something amazing!",
-                    "Keep going, you've got this!",
-                    "Every step makes you smarter!",
-                    "Believe in your big ideas!",
-                    "Every page sparks a new idea!",
-                    "Awesome progress! Keep it up!"
-                  ];
-
+                return nodeLayout.polaroids.map((p) => {
                   const mascot = {
                     ...mascots[p.mIdx % mascots.length],
                     text: captions[p.mIdx % captions.length]
@@ -512,9 +547,9 @@ export default function Roadmap2() {
 
                   return (
                     <div
-                      key={`mascot-${item.node.id}`}
+                      key={p.id}
                       className={`absolute pointer-events-none z-20 transition-transform duration-500 drop-shadow-lg hidden sm:block ${rotateClass}`}
-                      style={{ ...sideStyle, top: `calc(${item.y}px - 2rem)` }}
+                      style={{ ...sideStyle, top: `${p.y}px` }}
                     >
                       <div className={`absolute -top-2 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full ${mascot.pin} shadow-sm border-b-[1.5px] ${mascot.border} z-30 flex items-start justify-center pt-0.5`}>
                          <div className="w-1 h-1 rounded-full bg-white/70"></div>
@@ -523,7 +558,7 @@ export default function Roadmap2() {
                         <div className="w-28 h-28 bg-slate-200 overflow-hidden border border-slate-300/50 shadow-inner">
                           <img src={mascot.src} alt="Mascot" className="w-full h-full object-cover object-[center_20%]" />
                         </div>
-                        <div className="text-center mt-3 font-bold text-slate-700 text-[10px] tracking-wide italic leading-snug break-words px-1 max-w-[7rem]">
+                        <div className="text-center mt-3 font-bold text-slate-700 dark:text-slate-200 text-[10px] tracking-wide italic leading-snug break-words px-1 max-w-[7rem]">
                           {mascot.text}
                         </div>
                       </div>
