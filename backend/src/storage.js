@@ -45,8 +45,15 @@ function s3Driver() {
       await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
     },
     // The browser is redirected here; the bucket serves the bytes (and handles Range requests for video seeking).
+    // Signed from the start of the current hour and valid for 2 hours, so the URL is identical for a whole hour
+    // (browsers can cache the file) while still expiring within 1-2 hours (a leaked link does not live long).
     async signedUrl(key) {
-      return getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: key }), { expiresIn: 3600 });
+      const signingDate = new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000);
+      return getSignedUrl(
+        client,
+        new GetObjectCommand({ Bucket: bucket, Key: key, ResponseCacheControl: 'private, max-age=3600' }),
+        { expiresIn: 7200, signingDate },
+      );
     },
   };
 }

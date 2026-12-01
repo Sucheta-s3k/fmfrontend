@@ -36,7 +36,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           'vendor-react': ['react', 'react-dom'],
-          'vendor-ui': ['lucide-react', '@phosphor-icons/react'],
+          'vendor-ui': ['lucide-react'],
         },
       },
     },

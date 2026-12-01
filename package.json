@@ -6,13 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
+    "format": "prettier --check src"
   },
   "dependencies": {
-    "@lottiefiles/react-lottie-player": "^3.6.0",
-    "@phosphor-icons/react": "^2.1.10",
     "jspdf": "^4.2.1",
-    "localforage": "^1.10.0",
     "lucide-react": "^0.511.0",
     "lz-string": "^1.5.0",
     "react": "^19.1.0",
@@ -20,9 +20,15 @@
     "recharts": "^3.10.1"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@vitejs/plugin-react": "^4.5.2",
     "autoprefixer": "^10.4.21",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
     "postcss": "^8.5.3",
+    "prettier": "^3.10.1",
     "tailwindcss": "^3.4.17",
     "vite": "^6.3.5"
   }

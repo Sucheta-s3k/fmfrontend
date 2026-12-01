@@ -3,6 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import { config } from './config.js';
+import { requireMediaAuth } from './auth.js';
 import { pool } from './db.js';
 import { HttpError } from './errors.js';
 import authRoutes from './routes/auth.js';
@@ -28,7 +29,7 @@ export function createApp() {
   app.use('/api/cms', cmsRoutes);
   app.use('/api/course', courseRoutes);
   app.use('/api/uploads', uploadRoutes);
-  app.get('/api/media/:name', serveMedia);
+  app.get('/api/media/:name', requireMediaAuth, serveMedia);
   app.use('/api/tutor', tutorRoutes);
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 

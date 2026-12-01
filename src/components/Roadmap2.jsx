@@ -596,12 +596,12 @@ export default function Roadmap2() {
                   <div className="flex-1">
                     <div className="flex items-center justify-between text-xs font-bold mb-1.5">
                       <span className="text-slate-800 dark:text-slate-200 font-extrabold">Earn 50 XP</span>
-                      <span className={`font-black px-2 py-0.5 rounded-md ${15 >= 50 ? 'text-emerald-500 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50' : 'text-rose-500 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50'}`}>
+                      <span className={`font-black px-2 py-0.5 rounded-md text-rose-500 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50`}>
                         15 / 50 XP
                       </span>
                     </div>
                     <div className="w-full bg-slate-200 dark:bg-slate-700 h-2.5 rounded-full overflow-hidden shadow-inner p-0.5">
-                      <div className={`h-full w-[30%] rounded-full transition-all duration-500 shadow-sm ${15 >= 50 ? 'bg-rose-500' : 'bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500'}`} />
+                      <div className={`h-full w-[30%] rounded-full transition-all duration-500 shadow-sm bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500`} />
                     </div>
                   </div>
                 </div>

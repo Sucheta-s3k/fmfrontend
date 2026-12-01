@@ -542,6 +542,7 @@ export function AppProvider({ children }) {
 
   const handleLogout = useCallback(() => {
     window.clearTimeout(saveTimer.current);
+    api.logout().catch(() => {}); // best effort: also removes the media cookie
     setToken(null);
     closeAllModals();
     showToast('Logged Out', 'You have been safely signed out.', 'info');

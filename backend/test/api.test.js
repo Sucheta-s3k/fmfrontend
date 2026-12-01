@@ -169,15 +169,52 @@ test('uploads: admin-only, type allow-list, size limit, then playable with Range
   assert.match(ok.data.url, /^\/api\/media\/[0-9a-f-]{36}\.mp4$/);
   assert.equal(ok.data.size, 200_000);
 
-  const full = await fetch(base + ok.data.url);
+  const auth = { authorization: `Bearer ${tokens.student}` };
+  const full = await fetch(base + ok.data.url, { headers: auth });
   assert.equal(full.status, 200);
   assert.equal((await full.arrayBuffer()).byteLength, 200_000);
-  const part = await fetch(base + ok.data.url, { headers: { range: 'bytes=0-99' } });
+  const part = await fetch(base + ok.data.url, { headers: { ...auth, range: 'bytes=0-99' } });
   assert.equal(part.status, 206, 'range requests work so the video can seek');
   assert.equal((await part.arrayBuffer()).byteLength, 100);
 
-  assert.equal((await fetch(base + '/api/media/../../etc/passwd')).status, 404);
-  assert.equal((await fetch(base + '/api/media/not-a-real-file.mp4')).status, 404);
+  assert.equal((await fetch(base + '/api/media/../../etc/passwd', { headers: auth })).status, 404);
+  assert.equal((await fetch(base + '/api/media/not-a-real-file.mp4', { headers: auth })).status, 404);
+});
+
+test('media is protected: needs a login token, sent as the HttpOnly cookie that login sets', async () => {
+  const form = new FormData();
+  form.append('file', new Blob([Buffer.alloc(1000, 3)], { type: 'image/png' }), 'p.png');
+  const up = await api('POST', '/api/uploads', { token: tokens.admin, headers: { 'x-cms-token': adminCmsToken }, body: form });
+  assert.equal(up.status, 201);
+  const url = base + up.data.url;
+
+  // no credentials, garbage, and a CMS-unlock token are all refused
+  assert.equal((await fetch(url)).status, 401);
+  assert.equal((await fetch(url, { headers: { cookie: 'fm_media=not-a-jwt' } })).status, 401);
+  assert.equal((await fetch(url, { headers: { cookie: `fm_media=${adminCmsToken}` } })).status, 401, 'CMS token is not a login token');
+
+  // login sets a scoped, HttpOnly cookie; sending it back works for any role
+  const login = await api('POST', '/api/auth/login', { json: { email: 'student@futureminds.demo', password: 'pw-test-123', role: 'student' } });
+  const setCookie = login.res.headers.getSetCookie().find((c) => c.startsWith('fm_media='));
+  assert.ok(setCookie, 'login sets the media cookie');
+  assert.match(setCookie, /HttpOnly/i);
+  assert.match(setCookie, /Path=\/api\/media/i);
+  assert.match(setCookie, /SameSite=Lax/i);
+  const cookie = setCookie.split(';')[0];
+  const withCookie = await fetch(url, { headers: { cookie } });
+  assert.equal(withCookie.status, 200);
+  assert.match(withCookie.headers.get('cache-control'), /private/);
+
+  // /me hands an existing session a cookie too; logout clears it
+  const me = await api('GET', '/api/auth/me', { token: tokens.teacher });
+  assert.ok(me.res.headers.getSetCookie().some((c) => c.startsWith('fm_media=')));
+  const out = await api('POST', '/api/auth/logout');
+  assert.match(out.res.headers.getSetCookie().join(';'), /fm_media=;/);
+
+  // a suspended user loses media access immediately, like every other route
+  await query("update users set status = 'suspended' where email = 'student@futureminds.demo'");
+  assert.equal((await fetch(url, { headers: { cookie } })).status, 401);
+  await query("update users set status = 'active' where email = 'student@futureminds.demo'");
 });
 
 test('CMS second password layer: locked by default, wrong password, role check, unlock, expiry, mismatch', async () => {

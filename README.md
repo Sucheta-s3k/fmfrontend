@@ -148,7 +148,7 @@ The chat history sync routes were tested by hand, not by automated tests.
 - **Grade filtering happens in the browser.** `GET /api/course` sends every grade's content, including locked
   chapters, to every logged-in student. Filter by grade on the server before using this with real students.
 - The CMS saves the whole course in one request (last write wins). Two admins editing at once can overwrite each other.
-- `/api/media/<id>` links are public to anyone who has the link (names are unguessable UUIDs). Needed because `<video>` can't send auth headers.
+- `/api/media/<id>` needs a signed-in user. Login sets an HttpOnly `fm_media` cookie (scoped to `/api/media`, same lifetime as the login token) because `<img>`/`<video>` can't send auth headers; logout clears it. It relies on the app and API sharing one origin (the default here). Bucket files are then served through a signed link that lasts 1-2 hours.
 - Without a bucket, uploads go to local disk (`backend/uploads/`), which most hosts wipe on redeploy. Configure the bucket in production.
 - Deleting a video asset does not delete its file from the bucket.
 - No self-signup or "forgot password"; accounts are created by seed / SQL.

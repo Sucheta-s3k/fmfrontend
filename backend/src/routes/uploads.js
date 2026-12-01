@@ -73,15 +73,19 @@ router.post('/', ...requireRole('admin'), requireCmsUnlock, (req, res, next) => 
   req.pipe(bb);
 });
 
-// Public on purpose: <video> tags can't send an Authorization header. Names are unguessable UUIDs.
+// Signed-in users only (see requireMediaAuth in app.js): <img>/<video> authenticate with the HttpOnly media cookie.
+// Responses are `private` so shared caches never keep a copy that bypasses the check.
 export async function serveMedia(req, res) {
   const { name } = req.params;
   if (!MEDIA_NAME.test(name)) throw httpError(404, 'Not found');
+  res.set('Vary', 'Cookie');
   if (storage.kind === 's3') {
-    res.set('Cache-Control', 'private, max-age=300');
+    // The signed bucket link is identical for the whole hour, so the browser can cache the file; it lasts 1-2 hours.
+    res.set('Cache-Control', 'private, max-age=1800');
     return res.redirect(302, await storage.signedUrl(`uploads/${name}`));
   }
-  res.sendFile(storage.localPath(`uploads/${name}`), { dotfiles: 'deny', maxAge: '1h' }, (err) => {
+  res.set('Cache-Control', 'private, max-age=3600');
+  res.sendFile(storage.localPath(`uploads/${name}`), { dotfiles: 'deny', cacheControl: false }, (err) => {
     if (err && !res.headersSent) res.status(404).json({ error: 'Not found' });
   });
 }

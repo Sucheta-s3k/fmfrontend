@@ -2,7 +2,7 @@ import { Router } from 'express';
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import { rateLimit } from 'express-rate-limit';
-import { publicUser, requireAuth, signToken } from '../auth.js';
+import { clearMediaCookie, publicUser, requireAuth, setMediaCookie, signToken } from '../auth.js';
 import { query } from '../db.js';
 import { httpError } from '../errors.js';
 
@@ -30,11 +30,21 @@ router.post('/login', loginLimiter, express.json({ limit: '10kb' }), async (req,
   if (user.status !== 'active') throw httpError(403, 'This account is suspended');
   // The portal the person clicked (student/teacher/parent/admin) must match their real role.
   if (role && role !== user.role) throw httpError(403, `This account is not a ${role} account. Use the ${user.role} login instead.`);
-  res.json({ token: signToken(user), user: publicUser(user) });
+  const token = signToken(user);
+  setMediaCookie(req, res, token);
+  res.json({ token, user: publicUser(user) });
 });
 
 router.get('/me', requireAuth, (req, res) => {
+  // Sessions that started before media protection existed have no cookie yet; give them one.
+  const m = /^Bearer (.+)$/.exec(req.headers.authorization || '');
+  if (m) setMediaCookie(req, res, m[1]);
   res.json({ user: publicUser(req.user) });
+});
+
+router.post('/logout', (_req, res) => {
+  clearMediaCookie(res);
+  res.json({ ok: true });
 });
 
 export default router;

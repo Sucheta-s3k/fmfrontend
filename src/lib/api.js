@@ -87,6 +87,7 @@ function upload(path, file, onProgress, extraHeaders) {
 export const api = {
   login: (email, password, role) => request('POST', '/api/auth/login', { json: { email, password, role } }),
   me: () => request('GET', '/api/auth/me'),
+  logout: () => request('POST', '/api/auth/logout'), // clears the media cookie
   getCourse: () => request('GET', '/api/course'),
   saveCourse: (tree) => {
     const cmsToken = getCmsToken();
