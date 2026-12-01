@@ -11,7 +11,8 @@ import {
   ChevronLeft,
   ChevronRight,
   FlaskConical,
-  MonitorPlay } from
+  MonitorPlay,
+  BookOpen } from
 'lucide-react';
 
 import { useAuth } from '../context/AuthContext';
@@ -47,6 +48,12 @@ export const Sidebar = () => {
     label: 'Student Material',
     path: '/teacher/student-material',
     icon: MonitorPlay
+  },
+  {
+    id: 'teacher-content',
+    label: 'Teacher Content',
+    path: '/teacher/teacher-content',
+    icon: BookOpen
   },
   {
     id: 'assignments',

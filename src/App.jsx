@@ -17,6 +17,8 @@ const AITutor = lazy(() => import('./components/AITutor.jsx'));
 const Progress = lazy(() => import('./components/Progress.jsx'));
 const Settings = lazy(() => import('./components/Settings.jsx'));
 const ChapterModal = lazy(() => import('./components/ChapterModal.jsx'));
+const SubtopicCompleteModal = lazy(() => import('./components/SubtopicCompleteModal.jsx'));
+const CMS = lazy(() => import('./components/CMS.jsx'));
 const PortalApp = lazy(() => import('./portals/PortalApp.jsx'));
 
 const AUTH_VIEWS = ['student-login', 'teacher-login', 'parent-login', 'admin-login', 'role-select'];
@@ -29,6 +31,7 @@ const PORTAL_VIEWS = new Set([
   'teacher-settings',
   'teacher-lab-guide',
   'teacher-student-material',
+  'teacher-content',
   'parent-dashboard',
   'parent-progress',
   'parent-settings',
@@ -116,6 +119,7 @@ export default function App() {
             </div>
           </div>
           <ChapterModal />
+          <SubtopicCompleteModal />
         </Suspense>
       )}
     </>
