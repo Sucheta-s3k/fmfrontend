@@ -487,10 +487,10 @@ export default function Roadmap2() {
                   if (!p) return null;
 
                   const mascots = [
-                    { src: 'dist/assets/sage_roadmap2.gif', pin: 'bg-rose-500', border: 'border-rose-700' },
-                    { src: 'dist/assets/orin_login.gif', pin: 'bg-blue-500', border: 'border-blue-700' },
-                    { src: '/lumi_roadmap2.gif?v=2', pin: 'bg-amber-500', border: 'border-amber-700' },
-                    { src: 'dist/assets/eli_roadmap2.gif', pin: 'bg-purple-500', border: 'border-purple-700' }
+                    { src: '/dist/sage_roadmap2.gif', pin: 'bg-rose-500', border: 'border-rose-700' },
+                    { src: '/dist/orin_login.gif', pin: 'bg-blue-500', border: 'border-blue-700' },
+                    { src: '/dist/lumi_roadmap2.gif?v=2', pin: 'bg-amber-500', border: 'border-amber-700' },
+                    { src: '/dist/eli_roadmap2.gif', pin: 'bg-purple-500', border: 'border-purple-700' }
                   ];
                   const captions = [
                     "Let's do this!",
@@ -521,7 +521,7 @@ export default function Roadmap2() {
                       </div>
                       <div className="bg-white dark:bg-slate-800 p-2 pb-4 rounded-sm shadow-md border border-slate-200 dark:border-slate-700">
                         <div className="w-28 h-28 bg-slate-200 overflow-hidden border border-slate-300/50 shadow-inner">
-                          <img src={mascot.src} alt="Mascot" className="w-full h-full object-cover object-[center_20%]" />
+                          <img src={mascot.src} alt="Mascot" loading="lazy" decoding="async" className="w-full h-full object-cover object-[center_20%]" />
                         </div>
                         <div className="text-center mt-3 font-bold text-slate-700 text-[10px] tracking-wide italic leading-snug break-words px-1 max-w-[7rem]">
                           {mascot.text}

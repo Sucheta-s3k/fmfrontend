@@ -2117,8 +2117,7 @@ export function loadCourseData() {
 }
 
 /** Persist CMS-edited course data to localStorage */
-export function saveCourseData(data) {
-  if (!data || !Array.isArray(data.chapters)) return;
+function writeCourseToStorage(data) {
   try {
     const jsonStr = JSON.stringify(data);
     const compressed = LZString.compressToUTF16(jsonStr);
@@ -2126,6 +2125,34 @@ export function saveCourseData(data) {
   } catch (err) {
     console.warn('[courseData] Failed to save course data to localStorage:', err);
   }
+}
+
+// Stringify + compress of a large course is slow and runs on the main thread, so it is coalesced:
+// only the latest data is written, shortly after edits stop (and immediately when the tab is hidden/closed).
+let pendingCourse = null;
+let pendingTimer = null;
+
+function flushCourseData() {
+  window.clearTimeout(pendingTimer);
+  pendingTimer = null;
+  if (!pendingCourse) return;
+  const data = pendingCourse;
+  pendingCourse = null;
+  writeCourseToStorage(data);
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', flushCourseData);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushCourseData();
+  });
+}
+
+export function saveCourseData(data) {
+  if (!data || !Array.isArray(data.chapters)) return;
+  pendingCourse = data;
+  window.clearTimeout(pendingTimer);
+  pendingTimer = window.setTimeout(flushCourseData, 1500);
 }
 
 /** Reset to built-in course data */

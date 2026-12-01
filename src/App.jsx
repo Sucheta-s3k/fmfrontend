@@ -17,8 +17,6 @@ const AITutor = lazy(() => import('./components/AITutor.jsx'));
 const Progress = lazy(() => import('./components/Progress.jsx'));
 const Settings = lazy(() => import('./components/Settings.jsx'));
 const ChapterModal = lazy(() => import('./components/ChapterModal.jsx'));
-const CMS = lazy(() => import('./components/CMS.jsx'));
-const CmsGate = lazy(() => import('./components/CmsGate.jsx'));
 const PortalApp = lazy(() => import('./portals/PortalApp.jsx'));
 
 const AUTH_VIEWS = ['student-login', 'teacher-login', 'parent-login', 'admin-login', 'role-select'];
@@ -30,6 +28,7 @@ const PORTAL_VIEWS = new Set([
   'teacher-progress',
   'teacher-settings',
   'teacher-lab-guide',
+  'teacher-student-material',
   'parent-dashboard',
   'parent-progress',
   'parent-settings',
@@ -37,6 +36,7 @@ const PORTAL_VIEWS = new Set([
   'admin-users',
   'admin-progress',
   'admin-settings',
+  'cms',
 ]);
 
 const PageLoadingFallback = () => (
@@ -113,7 +113,6 @@ export default function App() {
               {currentView === 'ai-tutor' && <AITutor />}
               {currentView === 'progress' && <Progress />}
               {currentView === 'settings' && <Settings />}
-              {currentView === 'cms' && <CmsGate><CMS /></CmsGate>}
             </div>
           </div>
           <ChapterModal />

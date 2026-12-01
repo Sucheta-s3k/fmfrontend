@@ -6,6 +6,8 @@ import { ProgressKpiCard } from '../components/ProgressKpiCard';
 import { StudentTable } from '../components/StudentTable';
 import { StudentDetailDrawer } from '../components/StudentDetailDrawer';
 import { Footer } from '../components/Footer';
+import { studentsData } from '../data/studentsData';
+import { downloadStudentsReportPdf } from '../lib/studentsReportPdf';
 
 
 import { Users, TrendingUp, CheckCircle2, AlertTriangle, Download } from 'lucide-react';
@@ -43,7 +45,7 @@ export const StudentProgressPage = () => {
               <ClassSelector />
 
               <button
-                onClick={() => alert('Exporting student progress report...')}
+                onClick={() => downloadStudentsReportPdf(studentsData)}
                 className="bg-[#15ab5d] hover:bg-[#129953] text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition-colors shadow-xs flex items-center space-x-2 cursor-pointer">
                 
                 <Download className="w-4 h-4 stroke-[2.2]" />

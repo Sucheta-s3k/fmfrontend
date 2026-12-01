@@ -10,7 +10,8 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "set-password": "node src/scripts/set-password.js",
-    "test": "node --test test/api.test.js"
+    "test": "node --test test/api.test.js",
+    "push-uploads": "node src/scripts/push-uploads.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1164.0",

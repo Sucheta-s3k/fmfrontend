@@ -117,18 +117,6 @@ export const TeacherLabGuidePage = () => {
                 </div>
                 <ChevronRight className="w-4 h-4 text-slate-400" />
               </button>
-              <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 pt-2">Labs ({LAB_GUIDES.length})</p>
-              {LAB_GUIDES.map((l) => (
-                <button key={l.id} id={`lab-guide-${l.id}`} onClick={() => setSelected(l.id)} className={itemCls(selected === l.id)}>
-                  <span className={`w-9 h-9 rounded-lg bg-gradient-to-br ${l.color} flex items-center justify-center flex-shrink-0`}>
-                    <FlaskConical className="w-4.5 h-4.5 text-white" />
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-slate-800 dark:text-white truncate">{l.title}</p>
-                    <p className="text-xs text-slate-500">{l.duration} · {l.difficulty}</p>
-                  </div>
-                </button>
-              ))}
             </aside>
 
             <div>{lab ? <LabDetail lab={lab} /> : <GeneralInstructions />}</div>

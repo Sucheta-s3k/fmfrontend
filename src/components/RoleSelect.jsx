@@ -12,7 +12,7 @@ const ROLES = [
   },
   {
     id: 'teacher',
-    image: '/dist/sage_login.gif',
+    image: '/dist/assets/sage_login.gif',
     title: 'Teacher',
     desc: 'Manage your curriculum, grade submissions, and interact with your students.',
     border: 'border-emerald-100 dark:border-slate-700/60',

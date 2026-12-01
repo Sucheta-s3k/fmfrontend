@@ -23,7 +23,7 @@ router.get('/', requireAuth, async (req, res) => {
 });
 
 // Only admins can change it. This is what "CMS is admin-only" means: the server refuses everyone else.
-router.put('/', ...requireRole('admin'), requireCmsUnlock, express.json({ limit: '25mb' }), async (req, res) => {
+router.put('/', ...requireRole('admin'), requireCmsUnlock, express.json({ limit: '1000mb' }), async (req, res) => {
   const saved = await replaceTree(req.body);
   res.json({ ok: true, saved });
 });

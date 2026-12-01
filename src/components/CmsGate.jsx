@@ -85,7 +85,7 @@ export default function CmsGate({ children }) {
   if (status === 'checking') {
     return (
       <div className="min-h-[50vh] flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-purple-600 animate-spin" />
+        <Loader2 className="w-8 h-8 text-orange-600 animate-spin" />
       </div>
     );
   }
@@ -97,7 +97,7 @@ export default function CmsGate({ children }) {
   return (
     <div className="min-h-[calc(100vh-6rem)] flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-md bg-white dark:bg-slate-800 rounded-3xl p-8 border border-slate-200/80 dark:border-slate-700/80 shadow-xl space-y-6 text-center">
-        <div className="w-16 h-16 mx-auto rounded-2xl bg-purple-100 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center shadow-md shadow-purple-500/10">
+        <div className="w-16 h-16 mx-auto rounded-2xl bg-orange-100 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400 flex items-center justify-center shadow-md shadow-orange-500/10">
           <Lock className="w-8 h-8" />
         </div>
 
@@ -116,7 +116,7 @@ export default function CmsGate({ children }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter CMS password"
-              className="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm transition-all"
+              className="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm transition-all"
             />
           </div>
 
@@ -129,7 +129,7 @@ export default function CmsGate({ children }) {
           <button
             type="submit"
             disabled={loading || !password}
-            className="w-full py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white font-bold text-sm shadow-lg shadow-purple-600/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-3.5 rounded-2xl bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-bold text-sm shadow-lg shadow-orange-600/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             {loading ? (
               <>

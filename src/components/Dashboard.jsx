@@ -21,6 +21,21 @@ import AssignmentModal from './AssignmentModal.jsx';
 import AllAssignmentsModal from './AllAssignmentsModal.jsx';
 
 export const LEADERBOARD = {
+  '3': [
+    { rank: 1, initials: 'MA', name: 'Meera A.', level: 'Lvl 8', xp: '6.2k XP', highlight: 'first', avatar: '/assets/avatar2.jpg' },
+    { rank: 2, initials: 'TR', name: 'Tanay R.', level: 'Lvl 7', xp: '5.8k XP', avatar: '/assets/avatar1.jpg' },
+    { rank: 3, initials: 'ZK', name: 'Zoya K.', level: 'Lvl 7', xp: '5.4k XP', bronze: true, avatar: '/assets/avatar3.jpg' },
+  ],
+  '4': [
+    { rank: 1, initials: 'NB', name: 'Nikhil B.', level: 'Lvl 10', xp: '8.1k XP', highlight: 'first', avatar: '/assets/avatar1.jpg' },
+    { rank: 2, initials: 'AD', name: 'Aditi D.', level: 'Lvl 9', xp: '7.6k XP', avatar: '/assets/avatar2.jpg' },
+    { rank: 3, initials: 'RS', name: 'Reyansh S.', level: 'Lvl 9', xp: '7.2k XP', bronze: true, avatar: '/assets/avatar3.jpg' },
+  ],
+  '5': [
+    { rank: 1, initials: 'IP', name: 'Isha P.', level: 'Lvl 12', xp: '10.3k XP', highlight: 'first', avatar: '/assets/avatar2.jpg' },
+    { rank: 2, initials: 'DV', name: 'Dev V.', level: 'Lvl 11', xp: '9.7k XP', avatar: '/assets/avatar3.jpg' },
+    { rank: 3, initials: 'LM', name: 'Lavanya M.', level: 'Lvl 11', xp: '9.2k XP', bronze: true, avatar: '/assets/avatar1.jpg' },
+  ],
   '6': [
     { rank: 1, initials: 'AS', name: 'Arjun S.', level: 'Lvl 15', xp: '12.4k XP', highlight: 'first', avatar: '/assets/avatar1.jpg' },
     { rank: 2, initials: 'PV', name: 'Priya V.', level: 'Lvl 14', xp: '11.8k XP', avatar: '/assets/avatar2.jpg' },
@@ -36,6 +51,15 @@ export const LEADERBOARD = {
     { rank: 2, initials: 'NT', name: 'Neha T.', level: 'Lvl 27', xp: '17.6k XP', avatar: '/assets/avatar2.jpg' },
     { rank: 3, initials: 'KS', name: 'Karan S.', level: 'Lvl 26', xp: '16.9k XP', bronze: true, avatar: '/assets/avatar3.jpg' },
   ]
+};
+
+const DEMO_PROFILES = {
+  '3': { name: 'Mira Nair', grade: 'Grade 3', xp: 900, streak: 4, levelNumber: 5, email: 'mira@futureminds.demo' },
+  '4': { name: 'Rahul Verma', grade: 'Grade 4', xp: 1500, streak: 7, levelNumber: 8, email: 'rahul@futureminds.demo' },
+  '5': { name: 'Sana Khan', grade: 'Grade 5', xp: 1900, streak: 9, levelNumber: 10, email: 'sana@futureminds.demo' },
+  '6': { name: 'Divya N', grade: 'Grade 6', xp: 2450, streak: 12, levelNumber: 12, email: 'divya@futureminds.demo' },
+  '7': { name: 'Aryan Patel', grade: 'Grade 7', xp: 5120, streak: 24, levelNumber: 18, email: 'aryan@futureminds.demo' },
+  '8': { name: 'Kiara Mehta', grade: 'Grade 8', xp: 12050, streak: 45, levelNumber: 26, email: 'kiara@futureminds.demo' },
 };
 
 const ACHIEVEMENTS = [
@@ -212,17 +236,15 @@ export default function Dashboard() {
               value={user.grade?.replace('Grade ', '') || '6'}
               onChange={(e) => {
                 const v = e.target.value;
-                if (v === '6') updateProfile({ name: 'Divya N', grade: 'Grade 6', xp: 2450, streak: 12, levelNumber: 12, email: 'divya@futureminds.demo' });
-                if (v === '7') updateProfile({ name: 'Aryan Patel', grade: 'Grade 7', xp: 5120, streak: 24, levelNumber: 18, email: 'aryan@futureminds.demo' });
-                if (v === '8') updateProfile({ name: 'Kiara Mehta', grade: 'Grade 8', xp: 12050, streak: 45, levelNumber: 26, email: 'kiara@futureminds.demo' });
+                if (DEMO_PROFILES[v]) updateProfile(DEMO_PROFILES[v]);
                 clearAllChatSessions();
                 showToast('Profile Switched', `Loaded student profile for Grade ${v}`, 'info');
               }}
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-[11px] font-bold text-white uppercase tracking-wider mb-3 -ml-2 outline-none cursor-pointer border-none"
             >
-              <option value="6" className="text-slate-900 bg-white">Grade 6</option>
-              <option value="7" className="text-slate-900 bg-white">Grade 7</option>
-              <option value="8" className="text-slate-900 bg-white">Grade 8</option>
+              {Object.entries(DEMO_PROFILES).map(([g, p]) => (
+                <option key={g} value={g} className="text-slate-900 bg-white">Grade {g} · {p.name}</option>
+              ))}
             </select>
             <h2 className="text-2xl sm:text-3xl font-extrabold font-display">
               Welcome Back, <span className="global-user-name">{user.name.split(' ')[0]}</span>
@@ -431,7 +453,7 @@ export default function Dashboard() {
           <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-700/80">
             <h3 className="text-lg font-extrabold text-slate-900 dark:text-white font-display mb-4">Leaderboard</h3>
             <div className="space-y-3">
-              {LEADERBOARD[user.grade?.replace('Grade ', '') || '6'].map((row) => (
+              {(LEADERBOARD[user.grade?.replace('Grade ', '') || '6'] || LEADERBOARD['6']).map((row) => (
                 <div key={row.rank} className={`flex items-center justify-between p-2 rounded-2xl ${row.highlight === 'first' ? 'bg-purple-50/80 dark:bg-purple-900/20 ring-1 ring-purple-100 dark:ring-purple-800/50' : 'hover:bg-slate-50 dark:hover:bg-slate-700/30'}`}>
                   <div className="flex items-center gap-3">
                     <span className={`text-xs font-black w-4 text-center ${row.rank === 1 ? 'text-amber-500' : row.bronze ? 'text-amber-700' : 'text-slate-400'}`}>{row.rank}</span>

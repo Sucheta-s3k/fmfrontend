@@ -130,28 +130,15 @@ export function AppProvider({ children }) {
   }, [aiTutor]);
 
   // ─── Course State ────────────────────────────────────────────────────────
-  const [courseData, setCourseDataState] = useState(() => loadCourseData());
-  const [currentChapterId, setCurrentChapterId] = useState(() => {
-    const d = loadCourseData();
-    return d.chapters[0]?.id ?? null;
-  });
-  const [currentUnitId, setCurrentUnitId] = useState(() => {
-    const d = loadCourseData();
-    return d.chapters[0]?.units[0]?.id ?? null;
-  });
-  const [currentSubtopicId, setCurrentSubtopicId] = useState(() => {
-    const d = loadCourseData();
-    return d.chapters[0]?.units[0]?.subtopics[0]?.id ?? null;
-  });
-  const [currentAssetId, setCurrentAssetId] = useState(() => {
-    const d = loadCourseData();
-    return d.chapters[0]?.units[0]?.subtopics[0]?.assets[0]?.id ?? null;
-  });
+  // Load (decompress + parse) the cached course once; the initial selections below only read from it.
+  const [initialCourse] = useState(() => loadCourseData());
+  const [courseData, setCourseDataState] = useState(initialCourse);
+  const [currentChapterId, setCurrentChapterId] = useState(() => initialCourse.chapters[0]?.id ?? null);
+  const [currentUnitId, setCurrentUnitId] = useState(() => initialCourse.chapters[0]?.units[0]?.id ?? null);
+  const [currentSubtopicId, setCurrentSubtopicId] = useState(() => initialCourse.chapters[0]?.units[0]?.subtopics[0]?.id ?? null);
+  const [currentAssetId, setCurrentAssetId] = useState(() => initialCourse.chapters[0]?.units[0]?.subtopics[0]?.assets[0]?.id ?? null);
   // Modal chapter tab selection (for ChapterModal sidebar)
-  const [selectedChapterId, setSelectedChapterId] = useState(() => {
-    const d = loadCourseData();
-    return d.chapters[0]?.id ?? null;
-  });
+  const [selectedChapterId, setSelectedChapterId] = useState(() => initialCourse.chapters[0]?.id ?? null);
   // Completed asset IDs — persisted per session
   const [completedAssetIds, setCompletedAssetIds] = useState(() => {
     try {
@@ -610,6 +597,18 @@ export function AppProvider({ children }) {
     });
   }, [currentAssetId, showToast]);
 
+  // Teacher classroom mode: set many assets complete/incomplete at once for the class (no XP to the signed-in user).
+  const setAssetsCompleted = useCallback((assetIds, completed) => {
+    setCompletedAssetIds((prev) => {
+      const next = new Set(prev);
+      for (const id of assetIds) {
+        if (completed) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
+  }, []);
+
   const redeemReward = useCallback((rewardType, cost) => {
     setUser((prev) => {
       if (prev.xp < cost) {
@@ -979,6 +978,7 @@ export function AppProvider({ children }) {
       getChapterProgress,
       markAssetComplete: markAssetCompleteFinal,
       toggleAssetComplete,
+      setAssetsCompleted,
       // ── Navigation Actions ────────────────────────────
       navigateTo,
       navigateToAsset,
@@ -1025,7 +1025,7 @@ export function AppProvider({ children }) {
       currentChapter, currentUnit, currentSubtopic, currentAsset,
       selectedChapterId, selectedChapter,
       completedAssetIds, getAssetCompleted, getSubtopicProgress, getUnitProgress, getChapterProgress,
-      markAssetCompleteFinal, toggleAssetComplete,
+      markAssetCompleteFinal, toggleAssetComplete, setAssetsCompleted,
       navigateTo, navigateToAsset, navigateAdjacentAsset,
       showToast, setTheme, toggleTheme, updateProfile,
       handleLogin, loginAsRole, handleLogout, toggleSidebar, closeMobileSidebar,

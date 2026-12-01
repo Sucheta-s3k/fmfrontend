@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 import { api, setCmsToken } from '../lib/api.js';
+import { useHtmlFileImport } from '../lib/htmlImages.js';
 import {
   getSortedChapters, getSortedUnits, getSortedSubtopics, getSortedAssets,
   DEFAULT_AI_MINDMAP_TREE
@@ -14,12 +15,12 @@ import {
 // ── Helpers ───────────────────────────────────────────────────────────────
 
 const ASSET_TYPES = [
-  { value: 'video',      label: 'Video',      icon: Video,      color: 'text-purple-600', bg: 'bg-purple-50 dark:bg-purple-950/40 border-purple-200 dark:border-purple-800' },
+  { value: 'video',      label: 'Video',      icon: Video,      color: 'text-orange-600', bg: 'bg-orange-50 dark:bg-orange-950/40 border-orange-200 dark:border-orange-800' },
   { value: 'summary',    label: 'Theory',     icon: FileText,   color: 'text-sky-600',    bg: 'bg-sky-50 dark:bg-sky-950/40 border-sky-200 dark:border-sky-800' },
   { value: 'game',       label: 'Game',       icon: Gamepad2,   color: 'text-amber-600',  bg: 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800' },
   { value: 'quiz',       label: 'Quiz',       icon: HelpCircle, color: 'text-rose-600',   bg: 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800' },
   { value: 'mindmap',    label: 'Mindmap',    icon: Cpu,        color: 'text-teal-600',   bg: 'bg-teal-50 dark:bg-teal-950/40 border-teal-200 dark:border-teal-800' },
-  { value: 'flashcards', label: 'Flashcards', icon: BookOpen,   color: 'text-indigo-600', bg: 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-800' },
+  { value: 'flashcards', label: 'Flashcards', icon: BookOpen,   color: 'text-orange-600', bg: 'bg-orange-50 dark:bg-orange-950/40 border-orange-200 dark:border-orange-800' },
   { value: 'lab',        label: 'Lab',        icon: Zap,        color: 'text-emerald-600',bg: 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800' },
 ];
 
@@ -30,7 +31,7 @@ function nanoid() {
 }
 
 function inputCls() {
-  return 'w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all';
+  return 'w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all';
 }
 
 function labelCls() {
@@ -74,7 +75,7 @@ function VideoForm({ data, onChange }) {
           type="button"
           disabled={progress !== null}
           onClick={() => fileRef.current?.click()}
-          className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-purple-200 dark:border-purple-800 text-xs font-bold text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/40 transition-all disabled:opacity-60"
+          className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-orange-200 dark:border-orange-800 text-xs font-bold text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-950/40 transition-all disabled:opacity-60"
         >
           <Upload className="w-3.5 h-3.5" />
           {progress === null ? 'Choose video file' : `Uploading… ${progress}%`}
@@ -96,25 +97,7 @@ function VideoForm({ data, onChange }) {
 
 function SummaryForm({ data, onChange }) {
   const fileInputRef = useRef(null);
-
-  const handleFileUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const content = event.target.result;
-      onChange({
-        ...data,
-        html: content,
-        htmlFileName: file.name,
-        htmlFileSize: (file.size / 1024).toFixed(1) + ' KB',
-      });
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
-    };
-    reader.readAsText(file);
-  };
+  const { handleFileUpload, busy, note } = useHtmlFileImport(data, onChange, fileInputRef);
 
   const removeHtml = () => {
     const next = { ...data };
@@ -174,11 +157,13 @@ function SummaryForm({ data, onChange }) {
             />
             <button
               type="button"
+              disabled={busy}
               onClick={() => fileInputRef.current?.click()}
-              className="w-full py-2.5 px-3 rounded-xl border-2 border-dashed border-sky-300 dark:border-sky-700 hover:border-sky-500 text-sky-600 dark:text-sky-400 text-xs font-bold flex items-center justify-center gap-2 transition-all bg-white dark:bg-slate-900 cursor-pointer"
+              className="w-full py-2.5 px-3 rounded-xl border-2 border-dashed border-sky-300 dark:border-sky-700 hover:border-sky-500 text-sky-600 dark:text-sky-400 text-xs font-bold flex items-center justify-center gap-2 transition-all bg-white dark:bg-slate-900 cursor-pointer disabled:opacity-60"
             >
-              <Upload className="w-3.5 h-3.5" /> Choose .html file to upload
+              <Upload className="w-3.5 h-3.5" /> {busy ? 'Processing images…' : 'Choose .html file to upload'}
             </button>
+            {note && <p className="mt-1.5 text-[11px] font-semibold text-slate-500">{note}</p>}
           </div>
         )}
       </div>
@@ -313,7 +298,7 @@ function QuizForm({ data, onChange }) {
         </div>
       ))}
       <div className="flex gap-4 items-center mt-2">
-        <button type="button" onClick={addQ} className="inline-flex items-center gap-2 text-xs font-bold text-purple-600 hover:underline">
+        <button type="button" onClick={addQ} className="inline-flex items-center gap-2 text-xs font-bold text-orange-600 hover:underline">
           <Plus className="w-3.5 h-3.5" /> Add Question
         </button>
         <div className="w-px h-4 bg-slate-300 dark:bg-slate-700"></div>
@@ -332,25 +317,7 @@ function QuizForm({ data, onChange }) {
 
 function MindmapForm({ data, onChange }) {
   const fileInputRef = useRef(null);
-
-  const handleFileUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const content = event.target.result;
-      onChange({
-        ...data,
-        html: content,
-        htmlFileName: file.name,
-        htmlFileSize: (file.size / 1024).toFixed(1) + ' KB',
-      });
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
-    };
-    reader.readAsText(file);
-  };
+  const { handleFileUpload, busy, note } = useHtmlFileImport(data, onChange, fileInputRef);
 
   const removeHtml = () => {
     const next = { ...data };
@@ -410,11 +377,13 @@ function MindmapForm({ data, onChange }) {
             />
             <button
               type="button"
+              disabled={busy}
               onClick={() => fileInputRef.current?.click()}
-              className="w-full py-2.5 px-3 rounded-xl border-2 border-dashed border-teal-300 dark:border-teal-700 hover:border-teal-500 text-teal-600 dark:text-teal-400 text-xs font-bold flex items-center justify-center gap-2 transition-all bg-white dark:bg-slate-900 cursor-pointer"
+              className="w-full py-2.5 px-3 rounded-xl border-2 border-dashed border-teal-300 dark:border-teal-700 hover:border-teal-500 text-teal-600 dark:text-teal-400 text-xs font-bold flex items-center justify-center gap-2 transition-all bg-white dark:bg-slate-900 cursor-pointer disabled:opacity-60"
             >
-              <Upload className="w-3.5 h-3.5" /> Choose .html file to upload
+              <Upload className="w-3.5 h-3.5" /> {busy ? 'Processing images…' : 'Choose .html file to upload'}
             </button>
+            {note && <p className="mt-1.5 text-[11px] font-semibold text-slate-500">{note}</p>}
           </div>
         )}
       </div>
@@ -485,7 +454,7 @@ function FlashcardsForm({ data, onChange }) {
         </div>
       ))}
       <div className="flex gap-4 items-center mt-2">
-        <button type="button" onClick={addCard} className="inline-flex items-center gap-2 text-xs font-bold text-purple-600 hover:underline">
+        <button type="button" onClick={addCard} className="inline-flex items-center gap-2 text-xs font-bold text-orange-600 hover:underline">
           <Plus className="w-3.5 h-3.5" /> Add Card
         </button>
         <div className="w-px h-4 bg-slate-300 dark:bg-slate-700"></div>
@@ -852,7 +821,7 @@ export default function CMS() {
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
-          <div className="text-[10px] font-extrabold uppercase tracking-widest text-purple-600 dark:text-purple-400 mb-1">FutureMinds</div>
+          <div className="text-[10px] font-extrabold uppercase tracking-widest text-orange-600 dark:text-orange-400 mb-1">FutureMinds</div>
           <h1 className="text-2xl font-extrabold font-display text-slate-900 dark:text-white">Course Content Manager</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
             Changes save instantly and update all learner views automatically.
@@ -871,6 +840,9 @@ export default function CMS() {
               }}
               className="bg-transparent text-sm font-bold text-slate-900 dark:text-white px-3 py-1 outline-none cursor-pointer"
             >
+              <option value="3">Grade 3 Content</option>
+              <option value="4">Grade 4 Content</option>
+              <option value="5">Grade 5 Content</option>
               <option value="6">Grade 6 Content</option>
               <option value="7">Grade 7 Content</option>
               <option value="8">Grade 8 Content</option>
@@ -887,7 +859,7 @@ export default function CMS() {
           <button
             type="button"
             onClick={() => navigateTo('admin-dashboard')}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold hover:bg-purple-700 transition-all shadow-md shadow-purple-600/20"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition-all shadow-md shadow-orange-600/20"
           >
             ← Admin Dashboard
           </button>
@@ -900,10 +872,10 @@ export default function CMS() {
         <div className="bg-white dark:bg-slate-800 rounded-3xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-700/80 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Layers className="w-4 h-4 text-purple-600" />
+              <Layers className="w-4 h-4 text-orange-600" />
               <h2 className="font-bold text-sm text-slate-900 dark:text-white">Chapters</h2>
             </div>
-            <button type="button" onClick={() => setAddingChapter(true)} className="w-7 h-7 rounded-lg bg-purple-50 dark:bg-purple-950/50 text-purple-600 flex items-center justify-center hover:bg-purple-100 transition-all">
+            <button type="button" onClick={() => setAddingChapter(true)} className="w-7 h-7 rounded-lg bg-orange-50 dark:bg-orange-950/50 text-orange-600 flex items-center justify-center hover:bg-orange-100 transition-all">
               <Plus className="w-4 h-4" />
             </button>
           </div>
@@ -912,7 +884,7 @@ export default function CMS() {
             <div className="space-y-2">
               <input autoFocus type="text" className={inputCls()} placeholder="Chapter title..." value={newChapterTitle} onChange={(e) => setNewChapterTitle(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addChapter()} />
               <div className="flex gap-2">
-                <button type="button" onClick={addChapter} className="flex-1 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-bold">Add</button>
+                <button type="button" onClick={addChapter} className="flex-1 py-1.5 rounded-lg bg-orange-600 text-white text-xs font-bold">Add</button>
                 <button type="button" onClick={() => setAddingChapter(false)} className="flex-1 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-500">Cancel</button>
               </div>
             </div>
@@ -920,23 +892,23 @@ export default function CMS() {
 
           <div className="space-y-1.5">
             {chapters.map((chapter, ci) => (
-              <div key={chapter.id} className={`group relative rounded-2xl border transition-all ${selectedChapterId === chapter.id ? 'bg-purple-50 dark:bg-purple-950/40 border-purple-200 dark:border-purple-800' : 'border-transparent hover:border-slate-200 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/30'}`}>
+              <div key={chapter.id} className={`group relative rounded-2xl border transition-all ${selectedChapterId === chapter.id ? 'bg-orange-50 dark:bg-orange-950/40 border-orange-200 dark:border-orange-800' : 'border-transparent hover:border-slate-200 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/30'}`}>
                 <button
                   type="button"
                   onClick={() => { setSelectedChapterId(chapter.id); setSelectedUnitId(null); setSelectedSubtopicId(null); setSelectedAssetId(null); }}
                   className="w-full text-left px-3 py-2.5"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-black text-purple-600 dark:text-purple-400">Ch.{chapter.number}</span>
+                    <span className="text-[10px] font-black text-orange-600 dark:text-orange-400">Ch.{chapter.number}</span>
                     <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate flex-1">{chapter.title}</span>
-                    <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${chapter.status === 'active' ? 'bg-emerald-100 text-emerald-700' : chapter.status === 'completed' ? 'bg-purple-100 text-purple-700' : 'bg-slate-100 text-slate-500'}`}>
+                    <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${chapter.status === 'active' ? 'bg-emerald-100 text-emerald-700' : chapter.status === 'completed' ? 'bg-orange-100 text-orange-700' : 'bg-slate-100 text-slate-500'}`}>
                       {chapter.status}
                     </span>
                   </div>
                 </button>
                 <div className="absolute right-1 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center gap-0.5">
-                  <button type="button" onClick={() => moveChapter(ci, 'up')} className="p-1 rounded text-slate-400 hover:text-purple-600"><ArrowUp className="w-3 h-3" /></button>
-                  <button type="button" onClick={() => moveChapter(ci, 'down')} className="p-1 rounded text-slate-400 hover:text-purple-600"><ArrowDown className="w-3 h-3" /></button>
+                  <button type="button" onClick={() => moveChapter(ci, 'up')} className="p-1 rounded text-slate-400 hover:text-orange-600"><ArrowUp className="w-3 h-3" /></button>
+                  <button type="button" onClick={() => moveChapter(ci, 'down')} className="p-1 rounded text-slate-400 hover:text-orange-600"><ArrowDown className="w-3 h-3" /></button>
                   <button type="button" onClick={() => deleteChapter(chapter.id)} className="p-1 rounded text-slate-400 hover:text-rose-500"><Trash2 className="w-3 h-3" /></button>
                 </div>
               </div>
@@ -955,6 +927,9 @@ export default function CMS() {
               </select>
               <label className={labelCls()}>Grade</label>
               <select className={inputCls()} value={selectedChapter.grade || '6'} onChange={(e) => updateChapterGrade(selectedChapter.id, e.target.value)}>
+                <option value="3">Grade 3</option>
+                <option value="4">Grade 4</option>
+                <option value="5">Grade 5</option>
                 <option value="6">Grade 6</option>
                 <option value="7">Grade 7</option>
                 <option value="8">Grade 8</option>
@@ -967,11 +942,11 @@ export default function CMS() {
         <div className="bg-white dark:bg-slate-800 rounded-3xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-700/80 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-indigo-600" />
+              <BookOpen className="w-4 h-4 text-orange-600" />
               <h2 className="font-bold text-sm text-slate-900 dark:text-white">Units</h2>
             </div>
             {selectedChapter && (
-              <button type="button" onClick={() => setAddingUnit(true)} className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 flex items-center justify-center hover:bg-indigo-100 transition-all">
+              <button type="button" onClick={() => setAddingUnit(true)} className="w-7 h-7 rounded-lg bg-orange-50 dark:bg-orange-950/50 text-orange-600 flex items-center justify-center hover:bg-orange-100 transition-all">
                 <Plus className="w-4 h-4" />
               </button>
             )}
@@ -985,7 +960,7 @@ export default function CMS() {
             <div className="space-y-2">
               <input autoFocus type="text" className={inputCls()} placeholder="Unit title..." value={newUnitTitle} onChange={(e) => setNewUnitTitle(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addUnit()} />
               <div className="flex gap-2">
-                <button type="button" onClick={addUnit} className="flex-1 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Add</button>
+                <button type="button" onClick={addUnit} className="flex-1 py-1.5 rounded-lg bg-orange-600 text-white text-xs font-bold">Add</button>
                 <button type="button" onClick={() => setAddingUnit(false)} className="flex-1 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-500">Cancel</button>
               </div>
             </div>
@@ -993,20 +968,20 @@ export default function CMS() {
 
           <div className="space-y-1.5">
             {units.map((unit, ui) => (
-              <div key={unit.id} className={`group relative rounded-2xl border transition-all ${selectedUnitId === unit.id ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-800' : 'border-transparent hover:border-slate-200 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/30'}`}>
+              <div key={unit.id} className={`group relative rounded-2xl border transition-all ${selectedUnitId === unit.id ? 'bg-orange-50 dark:bg-orange-950/40 border-orange-200 dark:border-orange-800' : 'border-transparent hover:border-slate-200 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/30'}`}>
                 <button
                   type="button"
                   onClick={() => { setSelectedUnitId(unit.id); setSelectedSubtopicId(null); setSelectedAssetId(null); }}
                   className="w-full text-left px-3 py-2.5"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-black text-indigo-600 dark:text-indigo-400">U{unit.order}</span>
+                    <span className="text-[10px] font-black text-orange-600 dark:text-orange-400">U{unit.order}</span>
                     <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">{unit.title}</span>
                   </div>
                 </button>
                 <div className="absolute right-1 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center gap-0.5">
-                  <button type="button" onClick={() => moveUnit(ui, 'up')} className="p-1 rounded text-slate-400 hover:text-indigo-600"><ArrowUp className="w-3 h-3" /></button>
-                  <button type="button" onClick={() => moveUnit(ui, 'down')} className="p-1 rounded text-slate-400 hover:text-indigo-600"><ArrowDown className="w-3 h-3" /></button>
+                  <button type="button" onClick={() => moveUnit(ui, 'up')} className="p-1 rounded text-slate-400 hover:text-orange-600"><ArrowUp className="w-3 h-3" /></button>
+                  <button type="button" onClick={() => moveUnit(ui, 'down')} className="p-1 rounded text-slate-400 hover:text-orange-600"><ArrowDown className="w-3 h-3" /></button>
                   <button type="button" onClick={() => deleteUnit(unit.id)} className="p-1 rounded text-slate-400 hover:text-rose-500"><Trash2 className="w-3 h-3" /></button>
                 </div>
               </div>
@@ -1132,7 +1107,7 @@ export default function CMS() {
               </div>
               <AssetDataForm type={newAssetType} data={newAssetData} onChange={setNewAssetData} />
               <div className="flex gap-2">
-                <button type="button" onClick={addAsset} className="flex-1 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold hover:bg-purple-700 transition-all flex items-center justify-center gap-1.5">
+                <button type="button" onClick={addAsset} className="flex-1 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition-all flex items-center justify-center gap-1.5">
                   <Save className="w-3.5 h-3.5" /> Save Asset
                 </button>
                 <button type="button" onClick={() => { setAddingAsset(false); setNewAssetType(null); }} className="flex-1 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-500">Cancel</button>
@@ -1160,8 +1135,8 @@ export default function CMS() {
                     </div>
                   </button>
                   <div className="absolute right-1 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center gap-0.5">
-                    <button type="button" onClick={() => moveAsset(ai, 'up')} className="p-1 rounded text-slate-400 hover:text-purple-600"><ArrowUp className="w-3 h-3" /></button>
-                    <button type="button" onClick={() => moveAsset(ai, 'down')} className="p-1 rounded text-slate-400 hover:text-purple-600"><ArrowDown className="w-3 h-3" /></button>
+                    <button type="button" onClick={() => moveAsset(ai, 'up')} className="p-1 rounded text-slate-400 hover:text-orange-600"><ArrowUp className="w-3 h-3" /></button>
+                    <button type="button" onClick={() => moveAsset(ai, 'down')} className="p-1 rounded text-slate-400 hover:text-orange-600"><ArrowDown className="w-3 h-3" /></button>
                     <button type="button" onClick={() => deleteAsset(asset.id)} className="p-1 rounded text-slate-400 hover:text-rose-500"><Trash2 className="w-3 h-3" /></button>
                   </div>
                 </div>

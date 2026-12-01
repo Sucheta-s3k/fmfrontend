@@ -237,7 +237,7 @@ export default function Progress() {
           </div>
 
           <div className="space-y-3">
-            {LEADERBOARD[user.grade?.replace('Grade ', '') || '6'].map((row) => (
+            {(LEADERBOARD[user.grade?.replace('Grade ', '') || '6'] || LEADERBOARD['6']).map((row) => (
               <div key={row.rank} className={`flex items-center justify-between p-2.5 rounded-2xl ${row.highlight === 'first' ? 'bg-slate-50 dark:bg-slate-700/40 border border-slate-100 dark:border-slate-700' : 'hover:bg-slate-50 dark:hover:bg-slate-700/30'}`}>
                 <div className="flex items-center gap-3">
                   <span className={`text-xs font-black w-4 text-center ${row.rank === 1 ? 'text-amber-500' : row.bronze ? 'text-amber-700' : 'text-slate-400'}`}>{row.rank}</span>

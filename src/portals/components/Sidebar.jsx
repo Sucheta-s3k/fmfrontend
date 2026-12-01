@@ -10,7 +10,8 @@ import {
   LogOut,
   ChevronLeft,
   ChevronRight,
-  FlaskConical } from
+  FlaskConical,
+  MonitorPlay } from
 'lucide-react';
 
 import { useAuth } from '../context/AuthContext';
@@ -40,6 +41,12 @@ export const Sidebar = () => {
     label: 'Dashboard',
     path: '/teacher/dashboard',
     icon: LayoutGrid
+  },
+  {
+    id: 'student-material',
+    label: 'Student Material',
+    path: '/teacher/student-material',
+    icon: MonitorPlay
   },
   {
     id: 'assignments',

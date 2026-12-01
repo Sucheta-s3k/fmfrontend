@@ -7,12 +7,14 @@ export const PORTAL_PAGES = {
   'teacher-progress': lazy(() => import('./pages/StudentProgressPage.jsx').then(m => ({ default: m.StudentProgressPage }))),
   'teacher-settings': lazy(() => import('./pages/TeacherSettingsPage.jsx').then(m => ({ default: m.TeacherSettingsPage }))),
   'teacher-lab-guide': lazy(() => import('./pages/TeacherLabGuidePage.jsx').then(m => ({ default: m.TeacherLabGuidePage }))),
+  'teacher-student-material': lazy(() => import('./pages/TeacherStudentMaterialPage.jsx').then(m => ({ default: m.TeacherStudentMaterialPage }))),
   'parent-dashboard': lazy(() => import('./pages/parent/ParentDashboard.jsx').then(m => ({ default: m.ParentDashboard }))),
   'parent-progress': lazy(() => import('./pages/parent/ParentChildProgressPage.jsx').then(m => ({ default: m.ParentChildProgressPage }))),
   'parent-settings': lazy(() => import('./pages/parent/ParentSettingsPage.jsx').then(m => ({ default: m.ParentSettingsPage }))),
   'admin-dashboard': lazy(() => import('./pages/admin/AdminDashboard.jsx').then(m => ({ default: m.AdminDashboard }))),
   'admin-users': lazy(() => import('./pages/admin/AdminUserManagementPage.jsx').then(m => ({ default: m.AdminUserManagementPage }))),
   'admin-progress': lazy(() => import('./pages/admin/AdminPlatformProgressPage.jsx').then(m => ({ default: m.AdminPlatformProgressPage }))),
+  'cms': lazy(() => import('./pages/admin/AdminCmsPage.jsx').then(m => ({ default: m.AdminCmsPage }))),
   'admin-settings': lazy(() => import('./pages/admin/AdminSettingsPage.jsx').then(m => ({ default: m.AdminSettingsPage }))),
 };
 

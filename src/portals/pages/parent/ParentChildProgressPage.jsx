@@ -9,6 +9,7 @@ import { ClassPerformanceCard } from '../../components/parent/ClassPerformanceCa
 import { RecentLearningActivityCard } from '../../components/parent/RecentLearningActivityCard';
 import { Footer } from '../../components/Footer';
 
+import { downloadProgressReportPdf } from '../../lib/progressReportPdf';
 import { childProgressData } from '../../data/parentChildProgressData';
 import { ChevronDown, Download } from 'lucide-react';
 import studentAvatar from '../../assets/avatars/anaya_sharma.png';
@@ -17,52 +18,7 @@ export const ParentChildProgressPage = () => {
   const [selectedChild, setSelectedChild] = useState('Ananya Patel');
   const [isChildSelectorOpen, setIsChildSelectorOpen] = useState(false);
 
-  const handleDownloadReport = () => {
-    const reportContent = `
-==================================================
-FUTUREMINDS AI - PARENT PROGRESS REPORT
-==================================================
-Child Name: ${childProgressData.childName}
-School & Grade: ${childProgressData.gradeSection} (${childProgressData.school})
-Status: ${childProgressData.status}
-Last Active: ${childProgressData.lastActive}
-
---------------------------------------------------
-KEY PERFORMANCE INDICATORS
---------------------------------------------------
-- Overall Progress: ${childProgressData.overallProgress}% (+${childProgressData.overallChange}% this month)
-- Module Completion: ${childProgressData.modulesCompleted}/${childProgressData.totalModules} (${Math.round(childProgressData.modulesCompleted / childProgressData.totalModules * 100)}%)
-- Average Quiz Score: ${childProgressData.avgQuizScore}% (+${childProgressData.quizScoreChange}% this month)
-- Learning Streak: ${childProgressData.learningStreak} Days
-
---------------------------------------------------
-SUBJECT BREAKDOWN
---------------------------------------------------
-${childProgressData.subjects.map((s) => `- ${s.name}: ${s.progress}%`).join('\n')}
-
---------------------------------------------------
-NEEDS ATTENTION
---------------------------------------------------
-${childProgressData.needsAttention.map((n) => `- ${n.title} (${n.score}%): ${n.subtitle}`).join('\n')}
-
---------------------------------------------------
-CLASS POSITION
---------------------------------------------------
-Rank: #${childProgressData.childRank} (${childProgressData.rankAboveAvgPercent}% above class average of ${childProgressData.classAverage}%)
-
-Generated on: ${new Date().toLocaleDateString()}
-    `.trim();
-
-    const blob = new Blob([reportContent], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `Ananya_Patel_Progress_Report.txt`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
+  const handleDownloadReport = () => downloadProgressReportPdf(childProgressData);
 
   return (
     <div id="app-shell" className="min-h-screen flex flex-col md:flex-row">
